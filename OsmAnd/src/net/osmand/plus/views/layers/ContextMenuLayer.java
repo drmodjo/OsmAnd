@@ -46,6 +46,9 @@ import net.osmand.plus.helpers.AndroidUiHelper;
 import net.osmand.plus.mapcontextmenu.MapContextMenu;
 import net.osmand.plus.mapcontextmenu.other.MapMultiSelectionMenu;
 import net.osmand.plus.plugins.PluginsHelper;
+import net.osmand.plus.plugins.doornotes.DoorNote;
+import net.osmand.plus.plugins.doornotes.DoorNotesLayer;
+import net.osmand.plus.plugins.doornotes.DoorNotesPlugin;
 import net.osmand.plus.plugins.weather.WeatherPlugin;
 import net.osmand.plus.routepreparationmenu.ChooseRouteFragment;
 import net.osmand.plus.routepreparationmenu.MapRouteInfoMenu;
@@ -934,6 +937,37 @@ public class ContextMenuLayer extends OsmandMapLayer implements ChangeMarkerPosi
 			CallbackWithObject<LatLon> cb = selectOnMap;
 			cb.processResult(latlon);
 			selectOnMap = null;
+			return true;
+		}
+
+		DoorNotesPlugin doorNotesPlugin = PluginsHelper.getActivePlugin(DoorNotesPlugin.class);
+		if (doorNotesPlugin != null && doorNotesPlugin.getINSTANT_TAP_MODE().get()
+				&& !disableSingleTap() && !MapRouteInfoMenu.chooseRoutesVisible) {
+			MapSelectionResult result = selectionHelper.collectObjectsFromMap(point, tileBox, true);
+			DoorNote tappedNote = null;
+			Object primaryObj = null;
+			for (SelectedMapObject selectedObject : result.getProcessedObjects()) {
+				Object obj = selectedObject.object();
+				if (obj instanceof DoorNote note) {
+					tappedNote = note;
+					break;
+				}
+				if (primaryObj == null) {
+					primaryObj = obj;
+				}
+			}
+			if (tappedNote != null) {
+				hideVisibleMenues();
+				DoorNotesLayer notesLayer = doorNotesPlugin.getLayer();
+				PointDescription desc = notesLayer != null ? notesLayer.getObjectName(tappedNote) : null;
+				showContextMenu(tappedNote.getLocation(), desc, tappedNote, notesLayer);
+				return true;
+			}
+			if (!hideVisibleMenues() && !menu.onSingleTapOnMap()) {
+				LatLon latLon = result.getPointLatLon();
+				String address = doorNotesPlugin.extractAddressFromObject(primaryObj);
+				doorNotesPlugin.openNewNoteDialog(mapActivity, latLon, address, true);
+			}
 			return true;
 		}
 

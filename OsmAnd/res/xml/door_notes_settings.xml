@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:tools="http://schemas.android.com/tools"
+	android:summary="@string/door_notes_plugin_name"
+	android:title="@string/shared_string_settings">
+
+	<net.osmand.plus.settings.preferences.SwitchPreferenceEx
+		android:key="door_notes_instant_tap_mode"
+		android:layout="@layout/preference_with_descr_dialog_and_switch"
+		android:summaryOff="@string/shared_string_disabled"
+		android:summaryOn="@string/shared_string_enabled"
+		android:title="@string/door_notes_tap_mode_title"
+		tools:icon="@drawable/ic_action_note_dark" />
+
+	<net.osmand.plus.settings.preferences.SwitchPreferenceEx
+		android:key="door_notes_show_on_map"
+		android:layout="@layout/preference_with_descr_dialog_and_switch"
+		android:summaryOff="@string/shared_string_disabled"
+		android:summaryOn="@string/shared_string_enabled"
+		android:title="@string/door_notes_show_on_map"
+		tools:icon="@drawable/ic_action_marker_dark" />
+
+	<net.osmand.plus.settings.preferences.SwitchPreferenceEx
+		android:key="door_notes_show_labels"
+		android:layout="@layout/preference_with_descr_dialog_and_switch"
+		android:summaryOff="@string/shared_string_disabled"
+		android:summaryOn="@string/shared_string_enabled"
+		android:title="@string/door_notes_show_labels"
+		tools:icon="@drawable/ic_action_info_dark" />
+
+	<Preference
+		android:layout="@layout/simple_divider_item"
+		android:selectable="false" />
+
+	<Preference
+		android:key="door_notes_open_list"
+		android:layout="@layout/preference_with_descr"
+		android:persistent="false"
+		android:title="@string/door_notes_open_list_title" />
+
+	<Preference
+		android:key="door_notes_export_json"
+		android:layout="@layout/preference_with_descr"
+		android:persistent="false"
+		android:summary="@string/door_notes_export_json_descr"
+		android:title="@string/door_notes_export_json_title" />
+
+	<Preference
+		android:key="door_notes_export_gpx"
+		android:layout="@layout/preference_with_descr"
+		android:persistent="false"
+		android:summary="@string/door_notes_export_gpx_descr"
+		android:title="@string/door_notes_export_gpx_title" />
+
+	<Preference
+		android:key="door_notes_import_file"
+		android:layout="@layout/preference_with_descr"
+		android:persistent="false"
+		android:summary="@string/door_notes_import_descr"
+		android:title="@string/door_notes_import_title" />
+
+</PreferenceScreen>

@@ -42,6 +42,8 @@ import net.osmand.plus.mapmarkers.MapMarker;
 import net.osmand.plus.measurementtool.PlanRoutePoint;
 import net.osmand.plus.plugins.OsmandPlugin;
 import net.osmand.plus.plugins.PluginsHelper;
+import net.osmand.plus.plugins.doornotes.DoorNote;
+import net.osmand.plus.plugins.doornotes.DoorNoteMenuController;
 import net.osmand.plus.plugins.aistracker.AisObjectMenuController;
 import net.osmand.plus.plugins.audionotes.AudioVideoNoteMenuController;
 import net.osmand.plus.plugins.audionotes.MediaEntryMenuController;
@@ -242,6 +244,8 @@ public abstract class MenuController extends BaseMenuController implements Colla
 				menuController = new PanoramaxMenuController(mapActivity, pointDescription, (PanoramaxImage) object);
 			} else if (object instanceof AisObject) {
 				menuController = new AisObjectMenuController(mapActivity, pointDescription, (AisObject) object);
+			} else if (object instanceof DoorNote note) {
+				menuController = new DoorNoteMenuController(mapActivity, pointDescription, note);
 			} else if (object instanceof SelectedGpxPoint) {
 				menuController = new SelectedGpxMenuController(mapActivity, pointDescription, (SelectedGpxPoint) object);
 			} else if (object instanceof ClickableWay) {
