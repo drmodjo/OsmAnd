@@ -75,7 +75,7 @@ class DoorNotesLayer(
 
 	override fun drawInScreenPixels(): Boolean = true
 
-	override fun onDraw(canvas: Canvas, tileBox: RotatedTileBox, settings: DrawSettings) {
+	override fun onDraw(canvas: Canvas?, tileBox: RotatedTileBox, settings: DrawSettings) {
 		val cmLayer = contextMenuLayer ?: return
 		val movable = cmLayer.moveableObject
 		if (movable is DoorNote) {
@@ -86,33 +86,35 @@ class DoorNotesLayer(
 		}
 	}
 
-	override fun onPrepareBufferImage(canvas: Canvas, tileBox: RotatedTileBox, settings: DrawSettings) {
+	override fun onPrepareBufferImage(canvas: Canvas?, tileBox: RotatedTileBox, settings: DrawSettings) {
 		super.onPrepareBufferImage(canvas, tileBox, settings)
 		val notes = plugin.repository.getAllNotes()
-		val mapRenderer = mapView.mapRenderer
-		if (mapRenderer != null) {
+		val renderer = mapView.mapRenderer
+		if (renderer != null) {
 			if (tileBox.zoom < START_ZOOM) {
 				clearMapMarkersCollections()
 				return
 			}
 			val textScaleChanged = storedTextScale != textScale
 			val nightChanged = nightMode != settings.isNightMode
+			val existingCollection = mapMarkersCollection
 			if (dataDirty || textScaleChanged || nightChanged ||
-				(mapMarkersCollection != null && mapMarkersCollection.markers.size.toInt() != notes.size)
+				(existingCollection != null && existingCollection.markers.size().toInt() != notes.size)
 			) {
 				clearMapMarkersCollections()
 			}
 			nightMode = settings.isNightMode
 			storedTextScale = textScale
 			if (notes.isNotEmpty() && mapMarkersCollection == null) {
-				mapMarkersCollection = MapMarkersCollection()
+				val collection = MapMarkersCollection()
 				val fullLatLons = mutableListOf<LatLon>()
 				for (note in notes) {
-					drawOpenGlMarker(note)
+					drawOpenGlMarker(collection, note)
 					fullLatLons.add(note.getLocation())
 				}
 				if (fullLatLons.isNotEmpty()) {
-					mapRenderer.addSymbolsProvider(mapMarkersCollection)
+					mapMarkersCollection = collection
+					renderer.addSymbolsProvider(collection)
 					this.fullObjectsLatLon = fullLatLons
 				}
 				dataDirty = false
@@ -121,7 +123,7 @@ class DoorNotesLayer(
 		}
 
 		drawnNotes.clear()
-		if (tileBox.zoom >= START_ZOOM) {
+		if (canvas != null && tileBox.zoom >= START_ZOOM) {
 			val iconSize = getIconSize(application)
 			val fullLatLons = mutableListOf<LatLon>()
 			val cmLayer = contextMenuLayer
@@ -161,8 +163,7 @@ class DoorNotesLayer(
 		}
 	}
 
-	private fun drawOpenGlMarker(note: DoorNote) {
-		val collection = mapMarkersCollection ?: return
+	private fun drawOpenGlMarker(collection: MapMarkersCollection, note: DoorNote) {
 		val scale = textScale
 		val x = MapUtils.get31TileNumberX(note.longitude)
 		val y = MapUtils.get31TileNumberY(note.latitude)
@@ -206,16 +207,16 @@ class DoorNotesLayer(
 			point.x + radius,
 			point.y + radius
 		)
-		val mapRenderer: MapRendererView? = mapRenderer
-		val touchPolygon31: List<PointI>? = if (mapRenderer != null) {
-			NativeUtilities.getPolygon31FromScreenArea(mapRenderer, screenArea) ?: return
+		val renderer: MapRendererView? = mapRenderer
+		val touchPolygon31: List<PointI>? = if (renderer != null) {
+			NativeUtilities.getPolygon31FromScreenArea(renderer, screenArea) ?: return
 		} else {
 			null
 		}
 
 		for (note in notes) {
 			val latLon = note.getLocation()
-			val hit = if (mapRenderer != null) {
+			val hit = if (touchPolygon31 != null) {
 				NativeUtilities.isPointInsidePolygon(latLon, touchPolygon31)
 			} else {
 				tileBox.isLatLonInsidePixelArea(latLon, screenArea)

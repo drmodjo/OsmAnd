@@ -76,8 +76,8 @@ class DoorNotesSettingsFragment : BaseSettingsFragment() {
 	override fun onPreferenceChanged(prefId: String) {
 		val p = plugin ?: return
 		if (p.SHOW_ON_MAP.id == prefId) {
-			val mapActivity = mapActivity
-			p.updateLayers(requireContext(), mapActivity)
+			val act = mapActivity
+			p.updateLayers(requireContext(), act)
 			p.refreshMap()
 		} else if (p.SHOW_LABELS.id == prefId) {
 			p.refreshMap()

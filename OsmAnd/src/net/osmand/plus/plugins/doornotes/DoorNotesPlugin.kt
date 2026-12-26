@@ -64,11 +64,10 @@ class DoorNotesPlugin(app: OsmandApplication) : OsmandPlugin(app) {
 
 	override fun registerLayers(context: Context, mapActivity: MapActivity?) {
 		val mapView = mapActivity?.mapView ?: app.osmandMap.mapView
-		if (layer != null) {
-			mapView.removeLayer(layer)
-		}
-		layer = DoorNotesLayer(context, this)
-		mapView.addLayer(layer, 3.6f)
+		layer?.let { mapView.removeLayer(it) }
+		val newLayer = DoorNotesLayer(context, this)
+		layer = newLayer
+		mapView.addLayer(newLayer, 3.6f)
 	}
 
 	override fun updateLayers(context: Context, mapActivity: MapActivity?) {
@@ -77,9 +76,11 @@ class DoorNotesPlugin(app: OsmandApplication) : OsmandPlugin(app) {
 			if (layer == null) {
 				registerLayers(context, mapActivity)
 			}
-		} else if (layer != null) {
-			mapView.removeLayer(layer)
-			layer = null
+		} else {
+			layer?.let {
+				mapView.removeLayer(it)
+				layer = null
+			}
 		}
 	}
 
@@ -147,7 +148,7 @@ class DoorNotesPlugin(app: OsmandApplication) : OsmandPlugin(app) {
 
 	fun resolveObjectAddress(mapActivity: MapActivity, selectedObj: Any?): String {
 		val streetStr = mapActivity.contextMenu.streetStr
-		if (!streetStr.isNullOrBlank() && streetStr != mapActivity.getString(R.string.address_not_found)) {
+		if (!streetStr.isNullOrBlank() && streetStr != PointDescription.getAddressNotFoundStr(mapActivity)) {
 			return streetStr
 		}
 		return extractAddressFromObject(selectedObj)
