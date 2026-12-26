@@ -183,7 +183,7 @@ class DoorNotesLayer(
 
 		if (isTextVisible) {
 			builder.setCaptionStyle(getTextStyle())
-				.setCaptionTopSpace(0)
+				.setCaptionTopSpace(0.0)
 				.setCaption(note.getMapLabel())
 		}
 		builder.buildAndAddToCollection(collection)
