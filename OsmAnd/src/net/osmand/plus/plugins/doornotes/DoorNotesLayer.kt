@@ -202,10 +202,10 @@ class DoorNotesLayer(
 		val point: PointF = result.point
 		val radius = getScaledTouchRadius(application, getRadiusPoi(tileBox)) * TOUCH_RADIUS_MULTIPLIER
 		val screenArea = QuadRect(
-			point.x - radius,
-			point.y - radius,
-			point.x + radius,
-			point.y + radius
+			(point.x - radius).toDouble(),
+			(point.y - radius).toDouble(),
+			(point.x + radius).toDouble(),
+			(point.y + radius).toDouble()
 		)
 		val renderer: MapRendererView? = mapRenderer
 		val touchPolygon31: List<PointI>? = if (renderer != null) {
